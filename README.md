@@ -4,6 +4,8 @@ We detect heartbeats in ECG signals with added Gaussian noise using a matched fi
 
 The ECG data comes from the [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/) on PhysioNet.
 
+For this project to work you will need: MATLAB statistics & machine learning toolbox(download from Matlab's add on window), and the WFDB toolbox (instructions below)
+
 ## 
 
 The data is already in the `data/` folder. You only need to install the **WFDB Toolbox**, which provides the functions that read the data files (`rdsamp` and `rdann`).
