@@ -8,40 +8,40 @@ The ECG data comes from the [MIT-BIH Arrhythmia Database](https://physionet.org/
 
 The data is already in the `data/` folder. You only need to install the **WFDB Toolbox**, which provides the functions that read the data files (`rdsamp` and `rdann`).
 
-### 1\. Make a folder for the toolbox
+### 1. Make a folder for the toolbox
 
 Put it **outside** this repo and **outside** OneDrive (OneDrive syncing can break the toolbox). In MATLAB, run:
 
 ```matlab
-mkdir C:\\\\MATLAB\\\\toolboxes
-cd C:\\\\MATLAB\\\\toolboxes
+mkdir C:\MATLAB\toolboxes
+cd C:\MATLAB\toolboxes
 ```
 
 not sure how this looks on a mac.
 
-### 2\. Install the toolbox
+### 2. Install the toolbox
 
 Copy and paste this into the MATLAB command window:
 
 ```matlab
-\\\[old\\\_path] = which('rdsamp');
-if \\\~isempty(old\\\_path), rmpath(old\\\_path(1:end-8)); end
-wfdb\\\_url = 'https://physionet.org/physiotools/matlab/wfdb-app-matlab/wfdb-app-toolbox-0-10-0.zip';
-websave('wfdb-app-toolbox-0-10-0.zip', wfdb\\\_url);
+[old_path] = which('rdsamp');
+if ~isempty(old_path), rmpath(old_path(1:end-8)); end
+wfdb_url = 'https://physionet.org/physiotools/matlab/wfdb-app-matlab/wfdb-app-toolbox-0-10-0.zip';
+websave('wfdb-app-toolbox-0-10-0.zip', wfdb_url);
 unzip('wfdb-app-toolbox-0-10-0.zip');
 cd mcode
 addpath(pwd); savepath
 ```
 
-### 3\. Check that it worked
+### 3. Check that it worked
 
-Run `which rdsamp`. It should print a path ending in `mcode\\\\rdsamp.m`.
+Run `which rdsamp`. It should print a path ending in `mcode\rdsamp.m`.
 
 Then `cd` into this repo's `data/` folder and run:
 
 ```matlab
-\\\[sig, Fs, tm] = rdsamp('100', 1, 3600);
-\\\[ann, anntype] = rdann('100', 'atr', \\\[], 3600);
+[sig, Fs, tm] = rdsamp('100', 1, 3600);
+[ann, anntype] = rdann('100', 'atr', [], 3600);
 plot(tm, sig); hold on
 plot(tm(ann), sig(ann), 'ro')
 ```
