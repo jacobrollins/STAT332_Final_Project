@@ -6,7 +6,7 @@ function [x, Fs, tm, beatLoc, beatType] = load_ecg(recordName, dataDir, duration
 %   Inputs
 %     recordName  - record number as text, e.g. '100'
 %     dataDir     - folder holding the data file
-%     durationSec - (optional) duration of signal to read
+%     durationSec - (optional) duration of signal to readok 
 %                   omit or use [] for the full 30-minute record
 %
 %   Outputs

@@ -1,15 +1,15 @@
 %% 
 
 clear; close all;
-record = '100';   %which file is being tested on: only have 100, 101, 103, and 106 in data folder right now
+ECG_FILE = '106';   %which file is being tested on: only have 100, 101, 103, and 106 in data folder right now
 dataDir = 'data';
 durationSec = 300;      % first 5 minutes
-trainSec = 60;          % template built from the first 60 seconds
+trainSec = 30;          % template built from the first 30 seconds
 
 %% Step 1: load_ecg
 
 
-[x, Fs, tm, beatLoc, beatType] = load_ecg(record, dataDir, durationSec);
+[x, Fs, tm, beatLoc, beatType] = load_ecg(ECG_FILE, dataDir, durationSec);
 
 fprintf('Step 1: Fs = %d Hz, %d samples, %d beats\n', Fs, numel(x), numel(beatLoc));
 
@@ -24,7 +24,7 @@ show = beatLoc <= 10*Fs;
 figure('Name', 'Step 1: load_ecg')
 plot(tm(1:10*Fs), x(1:10*Fs)); hold on
 plot(tm(beatLoc(show)), x(beatLoc(show)), 'ro')
-xlabel('Time (s)'); ylabel('mV'); title(['Record ' record ', first 10 s'])
+xlabel('Time (s)'); ylabel('mV'); title(['Record ' ECG_FILE ', first 10 s'])
 
 %% Step 2: preprocess_ecg
 
@@ -65,7 +65,7 @@ title('Individual normal beats (gray) and average template (red)')
 %% Step 4: add_noise
 
 rng(1);                                  
-snrs = [20 5 0 -5];
+snrs = [20 5 0 -5  -10];
 idx = 1:5*Fs;                             % first 5 seconds
 
 fprintf('Step 4:\n');
@@ -84,7 +84,7 @@ xlabel('Time (s)')
 
 %% Step 5: matched_filter
 
-% (a) Alignment: on the clean signal, find where y peaks near each beat
+% Alignment: on the clean signal, find where y peaks near each beat
 yClean = matched_filter(xClean, h);
 testBeats = beatLoc(beatLoc > info.trainEnd + 20 & beatLoc < numel(x) - 20);
 offsets = zeros(size(testBeats));
@@ -92,15 +92,14 @@ for k = 1:numel(testBeats)
     [~, i] = max(yClean(testBeats(k)-20 : testBeats(k)+20));
     offsets(k) = i - 21;                  % 0 means exactly on the R-peak
 end
-fprintf('Step 5: peak offset from R-peak: mean %.2f, max |%d| samples\n', ...
-        mean(offsets), max(abs(offsets)));
+fprintf('Step 5: peak offset from R-peak: mean %.2f, max %d samples\n', mean(offsets), max(abs(offsets)));
 
-% (b) Noise-only output should have std = sigma (unit-energy template)
+% Noise-only output should have std = sigma (unit-energy template)
 sigmaTest = 0.1;
 yNoise = matched_filter(sigmaTest * randn(size(xClean)), h);
 fprintf('   noise-only output std = %.4f (expected %.4f)\n', std(yNoise), sigmaTest);
 
-% (c) Noisy signal vs filter output at 0 dB
+% Noisy signal vs filter output at 0 dB
 rng(2);
 [xNoisy, sigma] = add_noise(xClean, 0);
 y = matched_filter(xNoisy, h);
@@ -164,13 +163,13 @@ title('Detections at SNR = 0 dB'); xlabel('Time (s)')
 
 %% Step 7: score_detections
 
-% (a) test example with a known answer (tolerance 0.075 s = 27 samples)
+% test example with a known answer (tolerance 0.075 s = 27 samples)
 testBeats = [100; 500; 900];
 testDets  = [105; 520; 700];          % 105 & 520 match; 700 is false; 900 missed
 r = score_detections(testDets, testBeats, 360, [1 1000]);
 fprintf('Step 7 test: TP=%d FN=%d FP=%d (expected 2, 1, 1)\n', r.TP, r.FN, r.FP);
 
-% (b) Full pipeline on the test region
+% Full pipeline on the test region
 evalRange = [info.trainEnd + 1, numel(x)];
 rng(5);
 fprintf('   SNR    TP   FN   FP    Se     PPV\n');

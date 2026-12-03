@@ -23,8 +23,7 @@ function y = matched_filter(x, h)
 %         same as the added noise.
 
     if mod(numel(h), 2) == 0
-        error('matched_filter:evenTemplate', ...
-              'Template length must be odd so its center sample is the R-peak.');
+        error('matched_filter:evenTemplate', 'Template length must be odd so its center sample is the R-peak.');
     end
 
     % Convolving with the time-reversed template is the same as
